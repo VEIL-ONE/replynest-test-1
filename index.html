@@ -1,0 +1,538 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ReplyNest Live</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.75rem; }
+      * { box-sizing: border-box; }
+      :root {
+        --bg: #f4f6f4;
+        --surface: #ffffff;
+        --surface-2: #eaf0ec;
+        --ink: #12211b;
+        --ink-soft: #43554d;
+        --line: #d5ded8;
+        --brand: #0e4d3a;
+        --brand-ink: #ffffff;
+        --accent: #d98a1f;
+        --accent-soft: #fbf0dc;
+        --good: #177245;
+        --warn-bg: #fdf3e3;
+        --warn-line: #ecc98f;
+        --warn-ink: #6d4c10;
+        --shadow: 0 18px 44px rgba(14, 45, 34, 0.13);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0c1511;
+          --surface: #14211b;
+          --surface-2: #1a2a22;
+          --ink: #eef4f0;
+          --ink-soft: #a9bcb1;
+          --line: #2b3f35;
+          --brand: #2e9e76;
+          --brand-ink: #08130e;
+          --accent: #eda93f;
+          --accent-soft: #2b2110;
+          --good: #4cc38a;
+          --warn-bg: #2b2110;
+          --warn-line: #6d5320;
+          --warn-ink: #f0cd8a;
+          --shadow: 0 18px 44px rgba(0, 0, 0, 0.45);
+        }
+      }
+      html { scroll-behavior: smooth; }
+      body {
+        margin: 0; background: var(--bg); color: var(--ink);
+        font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+        line-height: 1.55; -webkit-font-smoothing: antialiased;
+      }
+      h1, h2, h3 { font-family: "Sora", "Manrope", system-ui, sans-serif; line-height: 1.15; margin: 0; }
+      p { margin: 0; }
+      a { color: var(--brand); font-weight: 700; }
+      .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 20px 28px; }
+      .intro { margin-bottom: 4px; }
+      .intro h1 { font-size: clamp(1.65rem, 4vw, 2.25rem); font-weight: 800; letter-spacing: -0.02em; }
+      .intro h1 span { color: var(--brand); }
+      .intro p { margin-top: 8px; color: var(--ink-soft); max-width: 46rem; font-size: 1rem; }
+      .session-note {
+        margin-top: 14px; background: var(--warn-bg); border: 1px solid var(--warn-line);
+        border-radius: 12px; padding: 12px 14px; color: var(--warn-ink); font-size: 0.92rem; max-width: 46rem;
+      }
+      footer { border-top: 1px solid var(--line); padding: 20px 0 36px; color: var(--ink-soft); font-size: 0.92rem; }
+      footer .wrap { padding-top: 0; padding-bottom: 0; display: flex; flex-wrap: wrap; gap: 10px 26px; justify-content: space-between; }
+      @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+    </style>
+    <style id="appCss">
+      .rn-app { font-family: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); }
+      .rn-app .shell { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; box-shadow: var(--shadow); overflow: hidden; margin-top: 18px; }
+      .rn-app .tabs { display: flex; flex-wrap: wrap; gap: 4px; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--surface-2); }
+      .rn-app .tab { border: 1px solid transparent; background: transparent; color: var(--ink-soft); font: inherit; font-weight: 700; font-size: 0.93rem; border-radius: 999px; padding: 9px 15px; cursor: pointer; min-height: 42px; }
+      .rn-app .tab:hover { color: var(--ink); }
+      .rn-app .tab.on { background: var(--brand); color: var(--brand-ink); }
+      .rn-app .tab .badge { background: var(--accent); color: #fff; border-radius: 999px; font-size: 0.74rem; padding: 1px 7px; margin-left: 6px; font-weight: 800; }
+      .rn-app .pane { display: none; padding: 22px; }
+      .rn-app .pane.on { display: block; }
+      .rn-app .pane h3 { font-family: "Sora", sans-serif; font-size: 1.08rem; margin-bottom: 6px; }
+      .rn-app .pane .sub { color: var(--ink-soft); font-size: 0.94rem; margin-bottom: 16px; }
+      .rn-app .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+      .rn-app label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 5px; }
+      .rn-app input[type="text"], .rn-app input[type="email"], .rn-app input[type="tel"], .rn-app input[type="date"], .rn-app select, .rn-app textarea {
+        width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; font: inherit;
+        background: var(--surface); color: var(--ink); min-height: 44px;
+      }
+      .rn-app textarea { min-height: 74px; resize: vertical; }
+      .rn-app .field { margin-bottom: 14px; }
+      .rn-app .btn { border: 0; background: var(--brand); color: var(--brand-ink); font: inherit; font-weight: 800; border-radius: 10px; padding: 11px 18px; cursor: pointer; min-height: 44px; }
+      .rn-app .btn.ghost { background: var(--surface); color: var(--ink); border: 1px solid var(--line); }
+      .rn-app .btn.small { padding: 7px 12px; min-height: 38px; font-size: 0.88rem; }
+      .rn-app .btn.danger { background: var(--surface); color: #b3261e; border: 1px solid var(--line); }
+      .rn-app .saved { color: var(--good); font-weight: 700; font-size: 0.92rem; margin-left: 10px; }
+      .rn-app .card { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; margin-bottom: 10px; background: var(--surface); }
+      .rn-app .card .t { font-weight: 800; font-family: "Sora", sans-serif; }
+      .rn-app .card .d { color: var(--ink-soft); font-size: 0.92rem; }
+      .rn-app .card .row { display: flex; justify-content: space-between; gap: 12px; align-items: flex-start; flex-wrap: wrap; }
+      .rn-app .empty { border: 1px dashed var(--line); border-radius: 12px; padding: 20px; color: var(--ink-soft); text-align: center; font-size: 0.95rem; }
+      .rn-app .chatgrid { display: grid; grid-template-columns: 250px 1fr; gap: 0; margin: -22px; }
+      .rn-app .side { background: var(--surface-2); padding: 20px; border-right: 1px solid var(--line); }
+      .rn-app .side h4 { font-family: "Sora", sans-serif; margin: 0 0 8px; font-size: 0.95rem; }
+      .rn-app .side p, .rn-app .side li { font-size: 0.88rem; color: var(--ink-soft); }
+      .rn-app .side ul { margin: 0; padding-left: 16px; }
+      .rn-app .main { display: flex; flex-direction: column; min-width: 0; }
+      .rn-app .msgs { flex: 1; overflow-y: auto; padding: 18px; display: flex; flex-direction: column; gap: 10px; max-height: 400px; min-height: 300px; }
+      .rn-app .msg { max-width: 84%; padding: 11px 14px; border-radius: 14px; font-size: 0.95rem; white-space: pre-wrap; word-wrap: break-word; }
+      .rn-app .msg.bot { background: var(--surface-2); align-self: flex-start; border-bottom-left-radius: 4px; }
+      .rn-app .msg.user { background: var(--brand); color: var(--brand-ink); align-self: flex-end; border-bottom-right-radius: 4px; }
+      .rn-app .chips { padding: 0 18px 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+      .rn-app .chip { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 999px; padding: 8px 14px; font-size: 0.86rem; font-weight: 700; cursor: pointer; min-height: 38px; font: inherit; }
+      .rn-app .chip:hover { border-color: var(--brand); color: var(--brand); }
+      .rn-app .cform { display: flex; gap: 8px; padding: 12px 14px; border-top: 1px solid var(--line); }
+      .rn-app .cform input { flex: 1; min-width: 0; }
+      .rn-app .steps { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; counter-reset: st; }
+      .rn-app .steps li { display: flex; gap: 12px; border: 1px solid var(--line); border-radius: 12px; padding: 13px 15px; font-size: 0.95rem; }
+      .rn-app .steps .n { counter-increment: st; flex: 0 0 auto; width: 30px; height: 30px; border-radius: 50%; background: var(--accent-soft); color: var(--accent); display: grid; place-items: center; font-weight: 800; font-family: "Sora", sans-serif; font-size: 0.9rem; }
+      .rn-app .steps .n::before { content: counter(st); }
+      .rn-app .steps b { display: block; font-family: "Sora", sans-serif; font-size: 0.95rem; }
+      .rn-app .steps span { color: var(--ink-soft); font-size: 0.9rem; }
+      .rn-app .pill { display: inline-block; font-size: 0.76rem; font-weight: 800; letter-spacing: 0.05em; text-transform: uppercase; background: var(--accent-soft); color: var(--accent); border-radius: 999px; padding: 3px 9px; margin-bottom: 6px; }
+      @media (max-width: 760px) {
+        .rn-app .grid2 { grid-template-columns: 1fr; }
+        .rn-app .chatgrid { grid-template-columns: 1fr; }
+        .rn-app .side { border-right: 0; border-bottom: 1px solid var(--line); }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="intro">
+        <h1>ReplyNest <span>Live</span></h1>
+        <p>Set up an agency, add listings and FAQs, and the chat answers from that knowledge — capturing leads and learning with your approval.</p>
+        <div class="session-note">This file is the app itself. Everything works while it's open — add an agency, try the chat, and check Leads and Knowledge. For permanent saving across devices, use the hosted Live app alongside it.</div>
+      </div>
+
+      <div class="rn-app" id="appRoot">
+        <div class="shell">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab on" data-tab="setup">Agency setup</button>
+            <button type="button" class="tab" data-tab="listings">Listings &amp; FAQs</button>
+            <button type="button" class="tab" data-tab="chat">Live chat</button>
+            <button type="button" class="tab" data-tab="leads">Leads<span class="badge" data-leadcount style="display:none">0</span></button>
+            <button type="button" class="tab" data-tab="knowledge">Knowledge<span class="badge" data-knowcount style="display:none">0</span></button>
+            <button type="button" class="tab" data-tab="golive">Go live</button>
+          </div>
+
+          <div class="pane on" data-pane="setup">
+            <h3>Agency setup</h3>
+            <p class="sub">Everything the chat knows about the branch starts here. Changes apply to the chat straight away.</p>
+            <form data-form="agency">
+              <div class="grid2">
+                <div class="field"><label>Agency / branch name</label><input type="text" name="name" /></div>
+                <div class="field"><label>Areas covered</label><input type="text" name="areas" /></div>
+                <div class="field"><label>Opening hours</label><input type="text" name="hours" /></div>
+                <div class="field"><label>Sales fee (as the chat should quote it)</label><input type="text" name="fees" /></div>
+                <div class="field"><label>Alert email — where leads go</label><input type="email" name="alertEmail" placeholder="alerts@yourbranch.co.uk" /></div>
+                <div class="field"><label>Alert phone — for SMS alerts</label><input type="tel" name="alertPhone" placeholder="07…" /></div>
+                <div class="field"><label>Plan</label>
+                  <select name="plan">
+                    <option>Solo Branch — £79/month ex-VAT</option>
+                    <option selected>Growing — £129/month ex-VAT</option>
+                    <option>Multi-Branch — £199/month ex-VAT</option>
+                  </select>
+                </div>
+                <div class="field"><label>Trial ends</label><input type="date" name="trialEnd" /></div>
+              </div>
+              <div class="field"><label>Tone of voice</label>
+                <select name="tone">
+                  <option selected>Friendly and professional</option>
+                  <option>Warm and chatty</option>
+                  <option>Formal and concise</option>
+                </select>
+              </div>
+              <button class="btn" type="submit">Save setup</button><span class="saved" data-saved></span>
+            </form>
+          </div>
+
+          <div class="pane" data-pane="listings">
+            <h3>Listings &amp; FAQs</h3>
+            <p class="sub">The chat answers from these — add your own and ask the chat about them.</p>
+            <div data-listings></div>
+            <form data-form="listing" style="margin-top:16px">
+              <div class="grid2">
+                <div class="field"><label>Listing title</label><input type="text" name="title" placeholder="e.g. 2-bed flat, High Street" required /></div>
+                <div class="field"><label>Area</label><input type="text" name="area" placeholder="e.g. Rochester" required /></div>
+                <div class="field"><label>For sale or to rent</label>
+                  <select name="kind"><option value="sale">For sale</option><option value="rent">To rent</option></select>
+                </div>
+                <div class="field"><label>Price</label><input type="text" name="price" placeholder="e.g. £325,000 or £1,250/month" required /></div>
+                <div class="field"><label>Bedrooms</label><input type="text" name="beds" placeholder="e.g. 3" /></div>
+                <div class="field"><label>Extra detail (deposit, EPC, features…)</label><input type="text" name="detail" placeholder="e.g. Deposit £1,440 · EPC C · garden" /></div>
+              </div>
+              <button class="btn" type="submit">Add listing</button>
+            </form>
+            <h3 style="margin-top:26px">FAQs</h3>
+            <div data-faqs></div>
+            <form data-form="faq" style="margin-top:16px">
+              <div class="grid2">
+                <div class="field"><label>Question visitors ask</label><input type="text" name="q" placeholder="e.g. Do you allow pets?" required /></div>
+                <div class="field"><label>The answer the chat should give</label><input type="text" name="a" placeholder="e.g. Pets considered — tell us what you have" required /></div>
+              </div>
+              <button class="btn" type="submit">Add FAQ</button>
+            </form>
+          </div>
+
+          <div class="pane" data-pane="chat">
+            <div class="chatgrid">
+              <aside class="side">
+                <h4>How this chat works</h4>
+                <p>It answers from the agency setup, listings, FAQs and approved knowledge — nothing else. If it doesn't know a live fact, it takes details and flags it in Knowledge.</p>
+                <h4 style="margin-top:16px">What it remembers about this visitor</h4>
+                <ul data-memory><li>Nothing yet — tell it your name, budget or area.</li></ul>
+              </aside>
+              <div class="main">
+                <div class="msgs" data-msgs></div>
+                <div class="chips" data-chips></div>
+                <form class="cform" data-form="chat">
+                  <input type="text" data-chatinput placeholder="Ask anything — viewings, fees, deposits…" autocomplete="off" aria-label="Type your message" />
+                  <button class="btn" type="submit">Send</button>
+                </form>
+              </div>
+            </div>
+          </div>
+
+          <div class="pane" data-pane="leads">
+            <h3>Leads</h3>
+            <p class="sub">Viewing, valuation and rental enquiries captured by the chat land here — and in the hosted app they'd also be emailed to the branch instantly.</p>
+            <div data-leads></div>
+          </div>
+
+          <div class="pane" data-pane="knowledge">
+            <h3>Knowledge — learning, with your approval</h3>
+            <p class="sub">Facts the chat picks up (including anything a visitor teaches it with “remember that…”) and questions it couldn't answer wait here. Nothing is used until you approve it.</p>
+            <h3 style="font-size:0.98rem">Waiting for approval</h3>
+            <div data-pending></div>
+            <h3 style="font-size:0.98rem; margin-top:22px">Approved knowledge</h3>
+            <div data-approved></div>
+          </div>
+
+          <div class="pane" data-pane="golive">
+            <h3>Go live — the launch checklist</h3>
+            <p class="sub">The order to switch from pilot to paying subscriptions. The steps that need your own accounts are marked — only you can do those.</p>
+            <ol class="steps">
+              <li><span class="n"></span><div><b>Create your Stripe account — needs you</b><span>Under Kent Mapworks Ltd, with bank details for payouts.</span></div></li>
+              <li><span class="n"></span><div><b>Create the 3 products in Stripe Billing</b><span>Solo £79, Growing £129, Multi-Branch £199 per month, ex-VAT.</span></div></li>
+              <li><span class="n"></span><div><b>Make a payment link for each plan</b><span>Each with a 14-day free trial and card taken upfront.</span></div></li>
+              <li><span class="n"></span><div><b>Paste the payment links into the hosted Live app</b><span>So paying switches an agency's account on automatically.</span></div></li>
+              <li><span class="n"></span><div><b>Run a test payment</b><span>Use Stripe test mode first, then one small live payment and refund it.</span></div></li>
+              <li><span class="n"></span><div><b>Buy the ReplyNest domain — needs you</b><span>And point it at the hosted app.</span></div></li>
+              <li><span class="n"></span><div><b>Set up business email on the domain</b><span>So trial and lead emails come from ReplyNest, not a personal address.</span></div></li>
+              <li><span class="n"></span><div><b>Publish terms &amp; privacy</b><span>Starter wording is in the hosted app — get it checked before you rely on it.</span></div></li>
+              <li><span class="n"></span><div><b>Register with the ICO</b><span>You're handling buyers' and renters' personal details, so data protection registration applies.</span></div></li>
+              <li><span class="n"></span><div><b>Run one free pilot agent</b><span>Two weeks on their real listings. Fix what breaks before charging anyone.</span></div></li>
+              <li><span class="n"></span><div><b>Switch Stripe to live</b><span>Only after the pilot works end to end.</span></div></li>
+              <li><span class="n"></span><div><b>Start charging the next agents</b><span>Send the payment link for their plan; their account turns on when they pay.</span></div></li>
+            </ol>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <span>ReplyNest — the AI receptionist for UK independent estate and letting agents.</span>
+        <span>Trial enquiries: <a href="mailto:kentmapworks@gmail.com">kentmapworks@gmail.com</a></span>
+      </div>
+    </footer>
+
+    <script>
+      function appMain(root) {
+        var state = {
+          agency: {
+            name: "Demo Branch — Rochester",
+            areas: "Rochester, Chatham, Strood",
+            hours: "Mon–Sat 9am–5:30pm",
+            fees: "Confirmed in writing before instruction — nothing hidden",
+            alertEmail: "", alertPhone: "",
+            plan: "Growing — £129/month ex-VAT",
+            tone: "Friendly and professional", trialEnd: ""
+          },
+          listings: [
+            { title: "3-bed terrace", area: "Rochester", kind: "sale", price: "£325,000", beds: "3", detail: "Viewings open this week" },
+            { title: "2-bed flat", area: "Rochester", kind: "rent", price: "£1,250/month", beds: "2", detail: "Deposit £1,440, protected in a government-backed scheme" }
+          ],
+          faqs: [
+            { q: "Do you allow pets?", a: "Pets are considered on our rentals — it's the landlord's decision, so tell us what pet you have and we'll check and note it on your enquiry." },
+            { q: "What are your opening hours?", a: "The branch is open Monday to Saturday, 9am to 5:30pm. This chat answers 24/7, and anything you leave goes to the team for when they're in." }
+          ],
+          leads: [],
+          pending: [],
+          approved: [
+            { text: "We offer free valuations, with the figure confirmed in writing and no obligation." }
+          ],
+          memory: {},
+          pendingIntent: null
+        };
+
+        function q(sel) { return root.querySelector(sel); }
+        function qa(sel) { return Array.prototype.slice.call(root.querySelectorAll(sel)); }
+        function esc(s) { return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
+
+        qa(".tab").forEach(function (tab) {
+          tab.addEventListener("click", function () {
+            qa(".tab").forEach(function (t) { t.classList.toggle("on", t === tab); });
+            qa(".pane").forEach(function (p) { p.classList.toggle("on", p.getAttribute("data-pane") === tab.getAttribute("data-tab")); });
+          });
+        });
+
+        var agencyForm = q('[data-form="agency"]');
+        Object.keys(state.agency).forEach(function (k) {
+          var f = agencyForm.querySelector('[name="' + k + '"]');
+          if (f) f.value = state.agency[k];
+        });
+        agencyForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          Object.keys(state.agency).forEach(function (k) {
+            var f = agencyForm.querySelector('[name="' + k + '"]');
+            if (f) state.agency[k] = f.value.trim();
+          });
+          q("[data-saved]").textContent = "Saved — the chat is using this now.";
+          greet(true);
+        });
+
+        function renderListings() {
+          var box = q("[data-listings]");
+          if (!state.listings.length) { box.innerHTML = '<div class="empty">No listings yet — add one below and the chat will answer from it.</div>'; return; }
+          box.innerHTML = "";
+          state.listings.forEach(function (L, i) {
+            var d = document.createElement("div");
+            d.className = "card";
+            d.innerHTML = '<div class="row"><div><span class="pill">' + (L.kind === "rent" ? "To rent" : "For sale") + '</span>' +
+              '<div class="t">' + esc(L.title) + " · " + esc(L.area) + " · " + esc(L.price) + '</div>' +
+              '<div class="d">' + (L.beds ? esc(L.beds) + " bed" : "") + (L.detail ? " · " + esc(L.detail) : "") + '</div></div>' +
+              '<button type="button" class="btn small danger">Remove</button></div>';
+            d.querySelector("button").addEventListener("click", function () { state.listings.splice(i, 1); renderListings(); });
+            box.appendChild(d);
+          });
+        }
+        function renderFaqs() {
+          var box = q("[data-faqs]");
+          if (!state.faqs.length) { box.innerHTML = '<div class="empty">No FAQs yet.</div>'; return; }
+          box.innerHTML = "";
+          state.faqs.forEach(function (F, i) {
+            var d = document.createElement("div");
+            d.className = "card";
+            d.innerHTML = '<div class="row"><div><div class="t">' + esc(F.q) + '</div><div class="d">' + esc(F.a) + '</div></div>' +
+              '<button type="button" class="btn small danger">Remove</button></div>';
+            d.querySelector("button").addEventListener("click", function () { state.faqs.splice(i, 1); renderFaqs(); });
+            box.appendChild(d);
+          });
+        }
+        q('[data-form="listing"]').addEventListener("submit", function (e) {
+          e.preventDefault();
+          var f = e.target, L = {};
+          ["title", "area", "kind", "price", "beds", "detail"].forEach(function (k) { L[k] = f.querySelector('[name="' + k + '"]').value.trim(); });
+          state.listings.push(L); f.reset(); renderListings();
+        });
+        q('[data-form="faq"]').addEventListener("submit", function (e) {
+          e.preventDefault();
+          var f = e.target;
+          state.faqs.push({ q: f.querySelector('[name="q"]').value.trim(), a: f.querySelector('[name="a"]').value.trim() });
+          f.reset(); renderFaqs();
+        });
+
+        function renderBadges() {
+          var lb = q("[data-leadcount]"), kb = q("[data-knowcount]");
+          lb.style.display = state.leads.length ? "" : "none"; lb.textContent = state.leads.length;
+          kb.style.display = state.pending.length ? "" : "none"; kb.textContent = state.pending.length;
+        }
+        function renderLeads() {
+          var box = q("[data-leads]");
+          if (!state.leads.length) { box.innerHTML = '<div class="empty">No leads yet. Try the chat: ask for a viewing and leave a name and number.</div>'; return; }
+          box.innerHTML = "";
+          state.leads.slice().reverse().forEach(function (L) {
+            var d = document.createElement("div");
+            d.className = "card";
+            d.innerHTML = '<span class="pill">' + esc(L.type) + '</span><div class="t">' + esc(L.name) + " · " + esc(L.contact) + '</div>' +
+              '<div class="d">' + esc(L.detail) + " · " + esc(L.when) + " · Alert sent to " + esc(state.agency.alertEmail || "the branch") + "</div>";
+            box.appendChild(d);
+          });
+        }
+        function renderKnowledge() {
+          var p = q("[data-pending]"), a = q("[data-approved]");
+          if (!state.pending.length) { p.innerHTML = '<div class="empty">Nothing waiting. Teach the chat something in the Live chat tab with “remember that…”.</div>'; }
+          else {
+            p.innerHTML = "";
+            state.pending.forEach(function (item, i) {
+              var d = document.createElement("div");
+              d.className = "card";
+              d.innerHTML = '<div class="row"><div><span class="pill">' + (item.kind === "question" ? "Unanswered question" : "Learned fact") + '</span>' +
+                '<div class="t" style="font-family:inherit; font-weight:600">' + esc(item.text) + '</div></div>' +
+                '<div><button type="button" class="btn small" data-act="ok">Approve</button> <button type="button" class="btn small danger" data-act="no">Dismiss</button></div></div>';
+              d.querySelector('[data-act="ok"]').addEventListener("click", function () {
+                if (item.kind === "fact") state.approved.push({ text: item.text });
+                state.pending.splice(i, 1); renderKnowledge(); renderBadges();
+              });
+              d.querySelector('[data-act="no"]').addEventListener("click", function () { state.pending.splice(i, 1); renderKnowledge(); renderBadges(); });
+              p.appendChild(d);
+            });
+          }
+          if (!state.approved.length) { a.innerHTML = '<div class="empty">Nothing approved yet.</div>'; }
+          else {
+            a.innerHTML = "";
+            state.approved.forEach(function (item) {
+              var d = document.createElement("div");
+              d.className = "card";
+              d.innerHTML = '<div class="d" style="color:var(--ink)">' + esc(item.text) + "</div>";
+              a.appendChild(d);
+            });
+          }
+          renderBadges();
+        }
+
+        var msgs = q("[data-msgs]");
+        function addMsg(text, who) {
+          var d = document.createElement("div");
+          d.className = "msg " + who;
+          d.textContent = text;
+          msgs.appendChild(d);
+          msgs.scrollTop = msgs.scrollHeight;
+        }
+        function greet(reset) {
+          if (reset) { msgs.innerHTML = ""; }
+          addMsg("Hello! I'm the ReplyNest receptionist for " + (state.agency.name || "this branch") + ". I can book viewings and valuations, and answer questions about our listings, fees and deposits — in your own words.", "bot");
+        }
+        function renderMemory() {
+          var box = q("[data-memory]");
+          var keys = Object.keys(state.memory);
+          if (!keys.length) { box.innerHTML = "<li>Nothing yet — tell it your name, budget or area.</li>"; return; }
+          box.innerHTML = keys.map(function (k) { return "<li><b>" + esc(k) + ":</b> " + esc(state.memory[k]) + "</li>"; }).join("");
+        }
+        function tokens(s) { return s.toLowerCase().split(/[^a-z0-9£]+/).filter(function (w) { return w.length > 3; }); }
+        function overlap(a, b) { var t = tokens(b); return tokens(a).filter(function (w) { return t.indexOf(w) !== -1; }).length; }
+
+        function chatReply(raw) {
+          var text = " " + raw.toLowerCase().trim() + " ";
+          var teach = raw.match(/remember that\s+(.+)/i);
+          if (teach) {
+            state.pending.push({ kind: "fact", text: teach[1].trim() });
+            renderKnowledge();
+            return "I've noted that — it's waiting in the Knowledge tab for approval before I use it: “" + teach[1].trim() + "”";
+          }
+          if (/what do you remember/.test(text)) {
+            var bits = Object.keys(state.memory).map(function (k) { return k + ": " + state.memory[k]; });
+            if (!bits.length) return "I haven't picked anything up yet in this chat. Tell me your name, budget or area — or teach me something with “remember that…”.";
+            return "Here's what I remember from this chat:\n• " + bits.join("\n• ");
+          }
+          var nm = raw.match(/my name is\s+([a-zA-Z']+)/i);
+          if (nm) state.memory["Name"] = nm[1];
+          var bm = raw.match(/£\s?([\d,]{4,})/);
+          if (bm && /budget|spend|up to|max|around/.test(text)) state.memory["Budget"] = "£" + bm[1];
+          if (/dog|cat|pet/.test(text) && !/allow|can i|do you/.test(text)) state.memory["Pets"] = raw.trim();
+          if (/chain[- ]?free/.test(text)) state.memory["Chain"] = "Chain-free";
+          if (/mortgage in principle|agreement in principle|aip/.test(text)) state.memory["Mortgage"] = "Agreement in principle";
+          renderMemory();
+
+          var contact = raw.match(/[\w.+-]+@[\w-]+\.[\w.]+/) || raw.match(/(?:\d[\s-]?){10,}/);
+          if (state.pendingIntent && contact) {
+            var lead = {
+              type: state.pendingIntent,
+              name: state.memory["Name"] || "Website visitor",
+              contact: contact[0].trim(),
+              detail: Object.keys(state.memory).map(function (k) { return k + ": " + state.memory[k]; }).join(" · ") || "From live chat",
+              when: new Date().toLocaleString()
+            };
+            state.leads.push(lead);
+            state.pendingIntent = null;
+            renderLeads(); renderBadges();
+            return "Done — your " + lead.type.toLowerCase() + " request is in. I've alerted the negotiator" + (state.agency.alertEmail ? " at " + state.agency.alertEmail : "") + " with your details, and you'll find it in the Leads tab. Anything else I can help with?";
+          }
+          if (/valuation|value my|worth|s sell my|selling my/.test(text)) {
+            state.pendingIntent = "Valuation";
+            return "We offer free valuations — a negotiator visits, checks recent sold prices on your street, and confirms a figure in writing. Leave your name and a phone number or email here and I'll book it in and alert the team.";
+          }
+          if (/viewing|view the|book|see the|look round|appointment/.test(text)) {
+            state.pendingIntent = "Viewing";
+            return "Happy to book that in. Which property — " + state.listings.map(function (L) { return "the " + L.title + " in " + L.area + " (" + L.price + ")"; }).join(", or ") + "? And leave your name and a phone number or email, and I'll confirm the slot and alert the negotiator.";
+          }
+          var wantRent = /rent|rental|to let|letting/.test(text);
+          var wantSale = /buy|for sale|purchase|homes|houses|properties|listings|available/.test(text);
+          if (wantRent || wantSale) {
+            var list = state.listings.filter(function (L) { return wantRent && !wantSale ? L.kind === "rent" : (wantSale && !wantRent ? L.kind === "sale" : true); });
+            if (!list.length) list = state.listings;
+            if (!list.length) return "We have no listings loaded right now — add some in the Listings & FAQs tab and I'll answer from them.";
+            return "Here's what we have on:\n" + list.map(function (L) {
+              return "• " + L.title + ", " + L.area + " — " + L.price + (L.beds ? " · " + L.beds + " bed" : "") + (L.detail ? " · " + L.detail : "");
+            }).join("\n") + "\nWould you like me to book a viewing?";
+          }
+          var best = null, bestScore = 1;
+          state.faqs.forEach(function (F) { var s = overlap(raw, F.q); if (s > bestScore) { bestScore = s; best = F.a; } });
+          state.approved.forEach(function (F) { var s = overlap(raw, F.text); if (s > bestScore) { bestScore = s; best = F.text; } });
+          if (best) return best;
+          if (/fee|charge|cost|commission/.test(text)) return "Our fees: " + state.agency.fees + ". Tell me whether you're selling or renting out and I'll have a negotiator confirm the exact figure.";
+          if (/hours|open|closing|when are you/.test(text)) return "The branch is open " + state.agency.hours + ". I'm here 24/7 though — anything you leave with me goes to the team for when they're in.";
+          if (/deposit/.test(text)) {
+            var r = state.listings.filter(function (L) { return L.kind === "rent" && /deposit/i.test(L.detail || ""); })[0];
+            if (r) return "On the " + r.title + " in " + r.area + ": " + r.detail + ".";
+          }
+          if (/hello|hi there|hey|morning|afternoon/.test(text)) return "Hello! I can book viewings and valuations, and answer questions about our listings in " + state.agency.areas + ", plus fees and deposits. What can I do for you?";
+          state.pending.push({ kind: "question", text: raw.trim() });
+          renderKnowledge();
+          return "That's a live detail I'd rather get exactly right than guess. If you leave your name and a phone or email, I'll alert the negotiator now — and I've saved your question in the Knowledge tab so the branch can approve an answer for next time.";
+        }
+
+        var chips = ["Book a viewing", "What do you have for sale?", "What rentals do you have?", "I need a valuation", "What do you remember about me?"];
+        var chipsBox = q("[data-chips]");
+        chips.forEach(function (c) {
+          var b = document.createElement("button");
+          b.type = "button"; b.className = "chip"; b.textContent = c;
+          b.addEventListener("click", function () { sendChat(c); });
+          chipsBox.appendChild(b);
+        });
+        function sendChat(v) {
+          v = (v || "").trim();
+          if (!v) return;
+          addMsg(v, "user");
+          var r = chatReply(v);
+          setTimeout(function () { addMsg(r, "bot"); }, 300);
+        }
+        q('[data-form="chat"]').addEventListener("submit", function (e) {
+          e.preventDefault();
+          var input = q("[data-chatinput]");
+          sendChat(input.value);
+          input.value = "";
+          input.focus();
+        });
+
+        renderListings(); renderFaqs(); renderLeads(); renderKnowledge(); renderMemory(); greet(false);
+      }
+
+      appMain(document.getElementById("appRoot"));
+    </script>
+  </body>
+</html>
